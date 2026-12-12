@@ -126,19 +126,25 @@ animate, and exchange scenes on devices where desktop Blender does not run.
 
 ## Roadmap: the ambitious second pass
 
-Two routes to Blender itself in the browser are the next pass, reported with
-evidence rather than assumed:
+Two routes to Blender itself in the browser were evaluated with evidence in
+the second pass. Full report: proof/second-pass/REPORT.md.
 
 1. Blender compiled to WebAssembly. Community builds now exist: a full
-   Emscripten build with a WebGPU backend (about 94 MB of WASM) has been
-   demonstrated running Blender's complete interface in the browser, and the
-   HeyPuter blender-wasm project publishes release builds. The second pass
-   evaluates booting such a build, its download weight, WebGPU requirements,
-   and touch usability, and integrates or forks it under its GPL terms if it
-   proves out.
-2. Streamed headless Blender. Blender running on a cloud host, rendered
-   frames streamed to phone and browser, input sent back. This keeps full
-   desktop capability with a thin client, at the cost of latency and a host.
+   Emscripten build with a WebGPU backend has been demonstrated running
+   Blender's complete interface in the browser, and the HeyPuter
+   blender-wasm project publishes release builds. The release artifact
+   (65 MB compressed, 160 MB WASM) was booted in headless Chromium: assets
+   indexed, WebGPU adapter acquired, launch accepted, then the GPU backend
+   crashed under the SwiftShader software renderer before reaching a usable
+   interface. Screenshot and stack in the report. Next step is a
+   hardware-WebGPU browser. Download weight and the WebGPU requirement are
+   the adoption costs.
+2. Streamed headless Blender. Implemented in tools/blender_stream_server.py:
+   a host running desktop Blender renders frames on demand, browser and
+   phone clients send camera intent. Measured with Blender 4.2.3, Cycles
+   CPU, 16 samples, 640x400: first frame 39.6 s including startup, cached
+   frame 0.11 s. Interactive rates need a GPU host or a persistent Blender
+   process; the route works end to end today.
 
 The interoperable app in this repository is the touch-native front end either
 way: scenes created here export to both routes.
