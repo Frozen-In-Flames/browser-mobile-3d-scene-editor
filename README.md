@@ -165,10 +165,11 @@ on subdivided triangle meshes without dynamic topology or multiresolution.
 What it does is cover the gap that motivated it: create, review, sculpt,
 animate, and exchange scenes on devices where desktop Blender does not run.
 
-## Roadmap: the ambitious second pass
+## Roadmap: the ambitious passes
 
-Two routes to Blender itself in the browser were evaluated with evidence in
-the second pass. Full report: proof/second-pass/REPORT.md.
+Two routes to Blender itself in the browser were evaluated with evidence.
+Second pass report: proof/second-pass/REPORT.md. Third pass report:
+proof/third-pass/REPORT.md.
 
 1. Blender compiled to WebAssembly. Community builds now exist: a full
    Emscripten build with a WebGPU backend has been demonstrated running

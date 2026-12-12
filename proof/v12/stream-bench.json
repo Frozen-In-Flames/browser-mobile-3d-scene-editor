@@ -1,0 +1,82 @@
+[
+  {
+    "mode": "persistent",
+    "ready_seconds": 8.66,
+    "worker_start_seconds": 8.009028911590576,
+    "samples": 4,
+    "width": 480,
+    "height": 300,
+    "frames": [
+      {
+        "azimuth": 0,
+        "bytes": 227056,
+        "client_seconds": 2.437,
+        "server_seconds": 2.436
+      },
+      {
+        "azimuth": 30,
+        "bytes": 242624,
+        "client_seconds": 1.868,
+        "server_seconds": 1.863
+      },
+      {
+        "azimuth": 60,
+        "bytes": 234555,
+        "client_seconds": 1.396,
+        "server_seconds": 1.393
+      },
+      {
+        "azimuth": 90,
+        "bytes": 205602,
+        "client_seconds": 1.52,
+        "server_seconds": 1.518
+      },
+      {
+        "azimuth": 120,
+        "bytes": 235212,
+        "client_seconds": 1.988,
+        "server_seconds": 1.986
+      },
+      {
+        "azimuth": 150,
+        "bytes": 243057,
+        "client_seconds": 1.783,
+        "server_seconds": 1.781
+      },
+      {
+        "azimuth": 180,
+        "bytes": 227317,
+        "client_seconds": 1.942,
+        "server_seconds": 1.94
+      },
+      {
+        "azimuth": 210,
+        "bytes": 239746,
+        "client_seconds": 1.772,
+        "server_seconds": 1.77
+      }
+    ]
+  },
+  {
+    "mode": "cold",
+    "ready_seconds": 0.5,
+    "worker_start_seconds": null,
+    "samples": 4,
+    "width": 480,
+    "height": 300,
+    "frames": [
+      {
+        "azimuth": 30,
+        "bytes": 242624,
+        "client_seconds": 4.074,
+        "server_seconds": 4.071
+      },
+      {
+        "azimuth": 60,
+        "bytes": 234555,
+        "client_seconds": 3.533,
+        "server_seconds": 3.528
+      }
+    ]
+  }
+]

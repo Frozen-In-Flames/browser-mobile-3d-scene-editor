@@ -1,0 +1,597 @@
+[
+ {
+  "name": "1-swiftshader-control",
+  "headless": true,
+  "args": [
+   "--no-sandbox",
+   "--enable-unsafe-webgpu",
+   "--use-angle=swiftshader",
+   "--enable-unsafe-swiftshader",
+   "--use-vulkan=swiftshader",
+   "--disable-vulkan-surface"
+  ],
+  "version": "159.0.8154.6",
+  "probe": {
+   "secureContext": true,
+   "hasGpu": true,
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+   "high-performance": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": true,
+    "features": [
+     "depth32float-stencil8",
+     "rg11b10ufloat-renderable",
+     "bgra8unorm-storage",
+     "texture-compression-bc",
+     "chromium-experimental-sampling-resource-table",
+     "core-features-and-limits",
+     "chromium-experimental-timestamp-query-inside-passes",
+     "float32-filterable",
+     "indirect-first-instance",
+     "texture-compression-astc-sliced-3d",
+     "float32-blendable",
+     "subgroup-size-control",
+     "texture-compression-unaligned",
+     "texture-compression-astc",
+     "texture-compression-etc2",
+     "depth-clip-control",
+     "texture-compression-bc-sliced-3d",
+     "timestamp-query",
+     "clip-distances",
+     "texture-component-swizzle",
+     "subgroups"
+    ],
+    "limits": {
+     "maxBufferSize": 1073741824,
+     "maxStorageBufferBindingSize": 1073741824,
+     "maxComputeWorkgroupStorageSize": 32768
+    }
+   },
+   "deviceOk": true,
+   "computeOk": true,
+   "validationError": "null",
+   "low-power": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": true,
+    "features": [
+     "depth32float-stencil8",
+     "rg11b10ufloat-renderable",
+     "bgra8unorm-storage",
+     "texture-compression-bc",
+     "core-features-and-limits",
+     "chromium-experimental-sampling-resource-table",
+     "chromium-experimental-timestamp-query-inside-passes",
+     "float32-filterable",
+     "indirect-first-instance",
+     "texture-compression-astc-sliced-3d",
+     "float32-blendable",
+     "subgroup-size-control",
+     "texture-compression-unaligned",
+     "texture-compression-astc",
+     "texture-compression-etc2",
+     "depth-clip-control",
+     "texture-compression-bc-sliced-3d",
+     "timestamp-query",
+     "clip-distances",
+     "texture-component-swizzle",
+     "subgroups"
+    ],
+    "limits": {
+     "maxBufferSize": 1073741824,
+     "maxStorageBufferBindingSize": 1073741824,
+     "maxComputeWorkgroupStorageSize": 32768
+    }
+   },
+   "default": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": true,
+    "features": [
+     "depth32float-stencil8",
+     "rg11b10ufloat-renderable",
+     "bgra8unorm-storage",
+     "texture-compression-bc",
+     "chromium-experimental-sampling-resource-table",
+     "core-features-and-limits",
+     "chromium-experimental-timestamp-query-inside-passes",
+     "float32-filterable",
+     "indirect-first-instance",
+     "texture-compression-astc-sliced-3d",
+     "float32-blendable",
+     "subgroup-size-control",
+     "texture-compression-unaligned",
+     "texture-compression-astc",
+     "texture-compression-etc2",
+     "depth-clip-control",
+     "texture-compression-bc-sliced-3d",
+     "timestamp-query",
+     "clip-distances",
+     "texture-component-swizzle",
+     "subgroups"
+    ],
+    "limits": {
+     "maxBufferSize": 1073741824,
+     "maxStorageBufferBindingSize": 1073741824,
+     "maxComputeWorkgroupStorageSize": 32768
+    }
+   }
+  },
+  "logs": [],
+  "chromeGpu": []
+ },
+ {
+  "name": "2-native-vulkan-headless",
+  "headless": true,
+  "args": [
+   "--no-sandbox",
+   "--enable-unsafe-webgpu",
+   "--use-vulkan=native",
+   "--enable-features=Vulkan,WebGPU"
+  ],
+  "version": "159.0.8154.6",
+  "probe": {
+   "secureContext": true,
+   "hasGpu": true,
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+   "high-performance": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": true,
+    "features": [
+     "depth32float-stencil8",
+     "rg11b10ufloat-renderable",
+     "bgra8unorm-storage",
+     "texture-compression-bc",
+     "core-features-and-limits",
+     "chromium-experimental-sampling-resource-table",
+     "chromium-experimental-timestamp-query-inside-passes",
+     "float32-filterable",
+     "indirect-first-instance",
+     "texture-compression-astc-sliced-3d",
+     "float32-blendable",
+     "subgroup-size-control",
+     "texture-compression-unaligned",
+     "texture-compression-astc",
+     "texture-compression-etc2",
+     "depth-clip-control",
+     "texture-compression-bc-sliced-3d",
+     "clip-distances",
+     "timestamp-query",
+     "texture-component-swizzle",
+     "subgroups"
+    ],
+    "limits": {
+     "maxBufferSize": 1073741824,
+     "maxStorageBufferBindingSize": 1073741824,
+     "maxComputeWorkgroupStorageSize": 32768
+    }
+   },
+   "deviceOk": true,
+   "computeOk": true,
+   "validationError": "null",
+   "low-power": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": true,
+    "features": [
+     "depth32float-stencil8",
+     "rg11b10ufloat-renderable",
+     "bgra8unorm-storage",
+     "texture-compression-bc",
+     "chromium-experimental-sampling-resource-table",
+     "core-features-and-limits",
+     "chromium-experimental-timestamp-query-inside-passes",
+     "float32-filterable",
+     "indirect-first-instance",
+     "texture-compression-astc-sliced-3d",
+     "float32-blendable",
+     "subgroup-size-control",
+     "texture-compression-unaligned",
+     "texture-compression-astc",
+     "texture-compression-etc2",
+     "depth-clip-control",
+     "texture-compression-bc-sliced-3d",
+     "timestamp-query",
+     "clip-distances",
+     "texture-component-swizzle",
+     "subgroups"
+    ],
+    "limits": {
+     "maxBufferSize": 1073741824,
+     "maxStorageBufferBindingSize": 1073741824,
+     "maxComputeWorkgroupStorageSize": 32768
+    }
+   },
+   "default": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": true,
+    "features": [
+     "depth32float-stencil8",
+     "rg11b10ufloat-renderable",
+     "bgra8unorm-storage",
+     "texture-compression-bc",
+     "core-features-and-limits",
+     "chromium-experimental-sampling-resource-table",
+     "chromium-experimental-timestamp-query-inside-passes",
+     "float32-filterable",
+     "indirect-first-instance",
+     "texture-compression-astc-sliced-3d",
+     "float32-blendable",
+     "subgroup-size-control",
+     "texture-compression-unaligned",
+     "texture-compression-astc",
+     "texture-compression-etc2",
+     "depth-clip-control",
+     "texture-compression-bc-sliced-3d",
+     "timestamp-query",
+     "clip-distances",
+     "texture-component-swizzle",
+     "subgroups"
+    ],
+    "limits": {
+     "maxBufferSize": 1073741824,
+     "maxStorageBufferBindingSize": 1073741824,
+     "maxComputeWorkgroupStorageSize": 32768
+    }
+   }
+  },
+  "logs": [],
+  "chromeGpu": []
+ },
+ {
+  "name": "3-angle-vulkan-headless",
+  "headless": true,
+  "args": [
+   "--no-sandbox",
+   "--enable-unsafe-webgpu",
+   "--use-angle=vulkan",
+   "--enable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan,WebGPU"
+  ],
+  "version": "159.0.8154.6",
+  "probe": {
+   "secureContext": true,
+   "hasGpu": true,
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+   "high-performance": null,
+   "low-power": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": true,
+    "features": [
+     "depth32float-stencil8",
+     "rg11b10ufloat-renderable",
+     "bgra8unorm-storage",
+     "texture-compression-bc",
+     "chromium-experimental-sampling-resource-table",
+     "core-features-and-limits",
+     "chromium-experimental-timestamp-query-inside-passes",
+     "float32-filterable",
+     "indirect-first-instance",
+     "texture-compression-astc-sliced-3d",
+     "float32-blendable",
+     "subgroup-size-control",
+     "texture-compression-unaligned",
+     "texture-compression-astc",
+     "texture-compression-etc2",
+     "depth-clip-control",
+     "texture-compression-bc-sliced-3d",
+     "timestamp-query",
+     "clip-distances",
+     "texture-component-swizzle",
+     "subgroups"
+    ],
+    "limits": {
+     "maxBufferSize": 1073741824,
+     "maxStorageBufferBindingSize": 1073741824,
+     "maxComputeWorkgroupStorageSize": 32768
+    }
+   },
+   "default": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": true,
+    "features": [
+     "depth32float-stencil8",
+     "rg11b10ufloat-renderable",
+     "bgra8unorm-storage",
+     "texture-compression-bc",
+     "chromium-experimental-sampling-resource-table",
+     "core-features-and-limits",
+     "chromium-experimental-timestamp-query-inside-passes",
+     "float32-filterable",
+     "indirect-first-instance",
+     "texture-compression-astc-sliced-3d",
+     "float32-blendable",
+     "subgroup-size-control",
+     "texture-compression-unaligned",
+     "texture-compression-astc",
+     "texture-compression-etc2",
+     "depth-clip-control",
+     "texture-compression-bc-sliced-3d",
+     "timestamp-query",
+     "clip-distances",
+     "texture-component-swizzle",
+     "subgroups"
+    ],
+    "limits": {
+     "maxBufferSize": 1073741824,
+     "maxStorageBufferBindingSize": 1073741824,
+     "maxComputeWorkgroupStorageSize": 32768
+    }
+   }
+  },
+  "logs": [
+   "warning: A valid external Instance reference no longer exists."
+  ],
+  "chromeGpu": []
+ },
+ {
+  "name": "4-native-vulkan-headed-xvfb",
+  "headless": false,
+  "args": [
+   "--no-sandbox",
+   "--enable-unsafe-webgpu",
+   "--use-vulkan=native",
+   "--enable-features=Vulkan,WebGPU"
+  ],
+  "version": "159.0.8154.6",
+  "probe": {
+   "secureContext": true,
+   "hasGpu": true,
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+   "high-performance": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": true,
+    "features": [
+     "depth32float-stencil8",
+     "rg11b10ufloat-renderable",
+     "bgra8unorm-storage",
+     "texture-compression-bc",
+     "chromium-experimental-sampling-resource-table",
+     "core-features-and-limits",
+     "chromium-experimental-timestamp-query-inside-passes",
+     "float32-filterable",
+     "indirect-first-instance",
+     "texture-compression-astc-sliced-3d",
+     "float32-blendable",
+     "subgroup-size-control",
+     "texture-compression-unaligned",
+     "texture-compression-astc",
+     "texture-compression-etc2",
+     "depth-clip-control",
+     "texture-compression-bc-sliced-3d",
+     "timestamp-query",
+     "clip-distances",
+     "texture-component-swizzle",
+     "subgroups"
+    ],
+    "limits": {
+     "maxBufferSize": 1073741824,
+     "maxStorageBufferBindingSize": 1073741824,
+     "maxComputeWorkgroupStorageSize": 32768
+    }
+   },
+   "deviceOk": true,
+   "computeOk": true,
+   "validationError": "null",
+   "low-power": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": true,
+    "features": [
+     "depth32float-stencil8",
+     "rg11b10ufloat-renderable",
+     "bgra8unorm-storage",
+     "texture-compression-bc",
+     "chromium-experimental-sampling-resource-table",
+     "core-features-and-limits",
+     "chromium-experimental-timestamp-query-inside-passes",
+     "float32-filterable",
+     "indirect-first-instance",
+     "texture-compression-astc-sliced-3d",
+     "float32-blendable",
+     "subgroup-size-control",
+     "texture-compression-unaligned",
+     "texture-compression-astc",
+     "texture-compression-etc2",
+     "depth-clip-control",
+     "texture-compression-bc-sliced-3d",
+     "timestamp-query",
+     "clip-distances",
+     "texture-component-swizzle",
+     "subgroups"
+    ],
+    "limits": {
+     "maxBufferSize": 1073741824,
+     "maxStorageBufferBindingSize": 1073741824,
+     "maxComputeWorkgroupStorageSize": 32768
+    }
+   },
+   "default": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": true,
+    "features": [
+     "depth32float-stencil8",
+     "rg11b10ufloat-renderable",
+     "bgra8unorm-storage",
+     "texture-compression-bc",
+     "chromium-experimental-sampling-resource-table",
+     "core-features-and-limits",
+     "chromium-experimental-timestamp-query-inside-passes",
+     "float32-filterable",
+     "indirect-first-instance",
+     "texture-compression-astc-sliced-3d",
+     "float32-blendable",
+     "subgroup-size-control",
+     "texture-compression-unaligned",
+     "texture-compression-astc",
+     "texture-compression-etc2",
+     "depth-clip-control",
+     "texture-compression-bc-sliced-3d",
+     "timestamp-query",
+     "clip-distances",
+     "texture-component-swizzle",
+     "subgroups"
+    ],
+    "limits": {
+     "maxBufferSize": 1073741824,
+     "maxStorageBufferBindingSize": 1073741824,
+     "maxComputeWorkgroupStorageSize": 32768
+    }
+   }
+  },
+  "logs": [],
+  "chromeGpu": []
+ },
+ {
+  "name": "5-default-headless",
+  "headless": true,
+  "args": [
+   "--no-sandbox",
+   "--enable-unsafe-webgpu"
+  ],
+  "version": "159.0.8154.6",
+  "probe": {
+   "secureContext": true,
+   "hasGpu": true,
+   "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+   "high-performance": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": true,
+    "features": [
+     "depth32float-stencil8",
+     "rg11b10ufloat-renderable",
+     "bgra8unorm-storage",
+     "texture-compression-bc",
+     "core-features-and-limits",
+     "chromium-experimental-sampling-resource-table",
+     "chromium-experimental-timestamp-query-inside-passes",
+     "float32-filterable",
+     "indirect-first-instance",
+     "texture-compression-astc-sliced-3d",
+     "float32-blendable",
+     "subgroup-size-control",
+     "texture-compression-unaligned",
+     "texture-compression-astc",
+     "texture-compression-etc2",
+     "depth-clip-control",
+     "texture-compression-bc-sliced-3d",
+     "clip-distances",
+     "timestamp-query",
+     "texture-component-swizzle",
+     "subgroups"
+    ],
+    "limits": {
+     "maxBufferSize": 1073741824,
+     "maxStorageBufferBindingSize": 1073741824,
+     "maxComputeWorkgroupStorageSize": 32768
+    }
+   },
+   "deviceOk": true,
+   "computeOk": true,
+   "validationError": "null",
+   "low-power": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": true,
+    "features": [
+     "depth32float-stencil8",
+     "rg11b10ufloat-renderable",
+     "bgra8unorm-storage",
+     "texture-compression-bc",
+     "chromium-experimental-sampling-resource-table",
+     "core-features-and-limits",
+     "chromium-experimental-timestamp-query-inside-passes",
+     "float32-filterable",
+     "indirect-first-instance",
+     "texture-compression-astc-sliced-3d",
+     "float32-blendable",
+     "subgroup-size-control",
+     "texture-compression-unaligned",
+     "texture-compression-astc",
+     "texture-compression-etc2",
+     "depth-clip-control",
+     "texture-compression-bc-sliced-3d",
+     "timestamp-query",
+     "clip-distances",
+     "texture-component-swizzle",
+     "subgroups"
+    ],
+    "limits": {
+     "maxBufferSize": 1073741824,
+     "maxStorageBufferBindingSize": 1073741824,
+     "maxComputeWorkgroupStorageSize": 32768
+    }
+   },
+   "default": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": true,
+    "features": [
+     "depth32float-stencil8",
+     "rg11b10ufloat-renderable",
+     "bgra8unorm-storage",
+     "texture-compression-bc",
+     "core-features-and-limits",
+     "chromium-experimental-sampling-resource-table",
+     "chromium-experimental-timestamp-query-inside-passes",
+     "float32-filterable",
+     "indirect-first-instance",
+     "texture-compression-astc-sliced-3d",
+     "float32-blendable",
+     "subgroup-size-control",
+     "texture-compression-unaligned",
+     "texture-compression-astc",
+     "texture-compression-etc2",
+     "depth-clip-control",
+     "texture-compression-bc-sliced-3d",
+     "timestamp-query",
+     "clip-distances",
+     "texture-component-swizzle",
+     "subgroups"
+    ],
+    "limits": {
+     "maxBufferSize": 1073741824,
+     "maxStorageBufferBindingSize": 1073741824,
+     "maxComputeWorkgroupStorageSize": 32768
+    }
+   }
+  },
+  "logs": [],
+  "chromeGpu": []
+ }
+]
