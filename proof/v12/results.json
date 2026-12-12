@@ -1,0 +1,79 @@
+{
+  "objects": [
+    "Ground",
+    "Hero Cube",
+    "Sculpt Sphere",
+    "Ring",
+    "Light",
+    "Camera",
+    "Low-poly tree",
+    "Barrel",
+    "Lantern"
+  ],
+  "pose": {
+    "before": 1.340000033378601,
+    "after": 1.177382230758667
+  },
+  "grab": {
+    "posBefore": [
+      -1.6,
+      1,
+      0
+    ],
+    "posAfter": [
+      -0.26666666666666683,
+      1,
+      0
+    ]
+  },
+  "presets": {
+    "godot": {
+      "bytes": 566072,
+      "units": "meters",
+      "up": "Y",
+      "baked": "none",
+      "objects": 9
+    },
+    "unity": {
+      "bytes": 566072,
+      "units": "meters",
+      "up": "Y",
+      "baked": "none",
+      "objects": 9
+    },
+    "unreal": {
+      "bytes": 565804,
+      "units": "centimeters",
+      "up": "Z",
+      "baked": "yup-to-zup",
+      "objects": 9
+    }
+  },
+  "share": {
+    "hashLength": 153218,
+    "objectsAfterLoad": 11
+  },
+  "blendStatus": ".blend v402: 4 objects, 2 meshes with real geometry and UVs, 0 armatures, 3 materials. Modifiers and nodes are not reconstructed.",
+  "blendObjects": [
+    {
+      "name": "Camera",
+      "verts": 0,
+      "uvs": 0
+    },
+    {
+      "name": "Hero Cube",
+      "verts": 24,
+      "uvs": 24
+    },
+    {
+      "name": "Light",
+      "verts": 0,
+      "uvs": 0
+    },
+    {
+      "name": "Sculpt Sphere",
+      "verts": 1984,
+      "uvs": 1984
+    }
+  ]
+}

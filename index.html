@@ -59,6 +59,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <option value="solid">Solid</option>
     <option value="rendered">Rendered</option>
     <option value="wireframe">Wireframe</option>
+    <option value="uvcheck">UV checker</option>
   </select>
   <button id="importBtn">Import</button>
   <input type="file" id="fileInput" accept=".glb,.gltf,.obj,.stl,.blend" hidden>
@@ -68,6 +69,9 @@ input[type=range]{width:100%;accent-color:var(--accent)}
     <option value="obj">OBJ</option>
     <option value="stl">STL</option>
     <option value="bpy">Blender Python script</option>
+    <option value="preset:godot">Godot 4 GLB preset</option>
+    <option value="preset:unity">Unity GLB preset</option>
+    <option value="preset:unreal">Unreal GLB preset (cm, Z-up)</option>
   </select>
 </header>
 <div id="main">
@@ -103,9 +107,38 @@ input[type=range]{width:100%;accent-color:var(--accent)}
       <div class="sliderRow"><span>Strength</span><input type="range" id="brushStrength" min="0.01" max="0.5" step="0.01" value="0.08"><output id="brushStrengthOut">0.08</output></div>
       <div class="row"><input type="color" id="paintColor" value="#e87d2e"><span style="align-self:center;color:var(--muted)">paint color</span></div>
     </section>
+    <section><h2>Asset library</h2><div class="row" id="assetRow"></div>
+      <div class="row"><button id="saveAssetBtn">Save selected as asset</button></div>
+      <div class="row" id="userAssetRow"></div></section>
+    <section><h2>UV editing</h2>
+      <canvas id="uvCanvas" width="232" height="160"
+        style="width:100%;background:#14161b;border:1px solid var(--border);border-radius:8px;touch-action:none"></canvas>
+      <div class="row"><button id="unwrapBoxBtn">Box unwrap</button>
+      <button id="unwrapPlanarBtn">Planar unwrap</button></div>
+      <div class="sliderRow"><span>UV scale</span>
+        <input type="range" id="uvScale" min="0.25" max="3" step="0.05" value="1">
+        <output id="uvScaleOut">1.00</output></div>
+      <p style="color:var(--muted);font-size:12px;margin:4px 0">
+        Drag in the UV view to move all UVs. Shading menu has a UV checker.</p>
+    </section>
+    <section><h2>Armature / pose</h2>
+      <div class="row"><button id="addArmBtn">Add armature</button>
+      <button id="bindArmBtn">Bind to selected</button></div>
+      <div id="poseSliders"></div>
+      <div class="row"><button id="resetPoseBtn">Reset pose</button></div>
+    </section>
+    <section><h2>Share</h2><div class="row">
+      <button id="shareBtn">Copy share link</button>
+    </div><p id="shareInfo" style="color:var(--muted);font-size:12px;margin:4px 0">
+      The link carries the whole scene in its hash. No server.</p></section>
     <section><h2>Scene</h2><div class="row">
       <button id="demoBtn">Load demo scene</button><button id="clearBtn">Clear</button>
-    </div></section>
+    </div>
+    <p style="color:var(--muted);font-size:12px;margin:6px 0">
+      Keys: G grab, R rotate, S scale (then X/Y/Z locks axis, Enter confirms,
+      Esc cancels), Shift+D duplicate, X delete, H hide, Alt+H unhide,
+      F focus, 1/3/7 front/right/top view, Tab sculpt toggle, Ctrl+Z undo.</p>
+    </section>
   </aside>
 </div>
 <div id="timeline">

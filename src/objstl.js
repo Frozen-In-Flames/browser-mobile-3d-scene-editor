@@ -3,18 +3,27 @@ import { makeMesh, computeNormals } from './mesh.js';
 import { makeObject } from './scene.js';
 
 export function importOBJ(text){
-  const verts=[],objects=[];let pos=[],idx=[],name='Imported OBJ',vmap=new Map();
-  const flush=()=>{if(idx.length){const o=makeObject(name,'mesh',makeMesh(pos,idx));objects.push(o);}
-    pos=[];idx=[];vmap=new Map();};
-  const vertIndex=(vi)=>{if(vmap.has(vi))return vmap.get(vi);
-    const i=pos.length/3;pos.push(verts[(vi-1)*3],verts[(vi-1)*3+1],verts[(vi-1)*3+2]);
-    vmap.set(vi,i);return i;};
+  const verts=[],tex=[],objects=[];let pos=[],uvs=[],idx=[],name='Imported OBJ',vmap=new Map();
+  const flush=()=>{if(idx.length){const o=makeObject(name,'mesh',
+      makeMesh(pos,idx,[0.8,0.8,0.85],uvs));objects.push(o);}
+    pos=[];uvs=[];idx=[];vmap=new Map();};
+  const vertIndex=(token)=>{
+    if(vmap.has(token))return vmap.get(token);
+    const [vPart,vtPart]=token.split('/');
+    const vi=parseInt(vPart,10),vIdx=vi>0?vi-1:verts.length/3+vi;
+    const i=pos.length/3;
+    pos.push(verts[vIdx*3],verts[vIdx*3+1],verts[vIdx*3+2]);
+    const ti=vtPart?parseInt(vtPart,10):0;
+    const tIdx=ti>0?ti-1:tex.length/2+ti;
+    uvs.push(ti?tex[tIdx*2]:0,ti?tex[tIdx*2+1]:0);
+    vmap.set(token,i);return i;};
   for(const line of text.split(/\r?\n/)){
     const parts=line.trim().split(/\s+/);
     if(parts[0]==='v')verts.push(+parts[1],+parts[2],+parts[3]);
+    else if(parts[0]==='vt')tex.push(+parts[1],+parts[2]);
     else if(parts[0]==='o'||parts[0]==='g'){flush();name=parts.slice(1).join(' ')||name;}
     else if(parts[0]==='f'){
-      const face=parts.slice(1).map(p=>vertIndex(parseInt(p.split('/')[0],10)));
+      const face=parts.slice(1).map(vertIndex);
       for(let i=1;i<face.length-1;i++)idx.push(face[0],face[i],face[i+1]);
     }
   }
@@ -27,11 +36,13 @@ export function exportOBJ(scene){
   for(const obj of scene.objects){
     if(obj.type!=='mesh'||!obj.mesh)continue;
     out+=`o ${obj.name}\n`;
-    const p=obj.mesh.positions;
+    const p=obj.mesh.positions,uv=obj.mesh.uvs;
     for(let i=0;i<p.length;i+=3)out+=`v ${p[i]} ${p[i+1]} ${p[i+2]}\n`;
+    if(uv)for(let i=0;i<uv.length;i+=2)out+=`vt ${uv[i]} ${uv[i+1]}\n`;
     const idx=obj.mesh.indices;
     for(let i=0;i<idx.length;i+=3)
-      out+=`f ${idx[i]+offset} ${idx[i+1]+offset} ${idx[i+2]+offset}\n`;
+      out+=uv?`f ${idx[i]+offset}/${idx[i]+offset} ${idx[i+1]+offset}/${idx[i+1]+offset} ${idx[i+2]+offset}/${idx[i+2]+offset}\n`
+        :`f ${idx[i]+offset} ${idx[i+1]+offset} ${idx[i+2]+offset}\n`;
     offset+=p.length/3;
   }
   return out;

@@ -11,6 +11,10 @@ export function exportBlenderScript(scene){
       [o.mesh.colors[i*3],o.mesh.colors[i*3+1],o.mesh.colors[i*3+2],1]),
     location:o.position,rotation:o.rotation,scale:o.scale,color:o.color,
     keyframes:o.keyframes,
+    uvs:o.mesh.uvs?Array.from(o.mesh.indices,i=>
+      [o.mesh.uvs[i*2],o.mesh.uvs[i*2+1]]):[],
+    armature:o.armature?{bones:o.armature.bones.map(b=>({
+      name:b.name,head:b.head,tail:b.tail,parent:b.parent}))}:null,
   })),
   cameras:scene.objects.filter(o=>o.type==='camera').map(o=>
     ({name:o.name,location:o.position,rotation:o.rotation})),
@@ -36,8 +40,33 @@ for spec in DATA["objects"]:
     color_layer = mesh.color_attributes.new(name="Color", type='FLOAT_COLOR', domain='POINT')
     for i, rgba in enumerate(spec["colors"]):
         color_layer.data[i].color = rgba
+    if spec.get("uvs"):
+        uv_layer = mesh.uv_layers.new(name="UVMap")
+        for i, uv in enumerate(spec["uvs"]):
+            uv_layer.data[i].uv = uv
     obj = bpy.data.objects.new(spec["name"], mesh)
     bpy.context.collection.objects.link(obj)
+    if spec.get("armature"):
+        arm_data = bpy.data.armatures.new(spec["name"] + "Armature")
+        arm_obj = bpy.data.objects.new(spec["name"] + "Armature", arm_data)
+        bpy.context.collection.objects.link(arm_obj)
+        bpy.context.view_layer.objects.active = arm_obj
+        bpy.ops.object.mode_set(mode='EDIT')
+        edit_bones = []
+        for bone_spec in spec["armature"]["bones"]:
+            eb = arm_data.edit_bones.new(bone_spec["name"])
+            eb.head = bone_spec["head"]
+            eb.tail = bone_spec["tail"]
+            edit_bones.append(eb)
+        for bone_spec, eb in zip(spec["armature"]["bones"], edit_bones):
+            if bone_spec["parent"] is not None:
+                eb.parent = edit_bones[bone_spec["parent"]]
+                eb.use_connect = True
+        bpy.ops.object.mode_set(mode='OBJECT')
+        for bone_spec in spec["armature"]["bones"]:
+            obj.vertex_groups.new(name=bone_spec["name"])
+        modifier = obj.modifiers.new(name="Armature", type='ARMATURE')
+        modifier.object = arm_obj
     obj.location = spec["location"]
     obj.rotation_euler = spec["rotation"]
     obj.scale = spec["scale"]

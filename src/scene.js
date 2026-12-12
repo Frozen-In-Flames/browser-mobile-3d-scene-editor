@@ -5,14 +5,15 @@ export function makeObject(name,type='mesh',mesh=null){
     position:[0,0,0], rotation:[0,0,0], scale:[1,1,1],
     color:[0.8,0.8,0.85], collection:'Scene', visible:true,
     keyframes:[], // {time, position, rotation, scale}
-    lightIntensity:1, fov:50 };
+    lightIntensity:1, fov:50, armature:null, skin:null };
 }
 export function makeScene(){ return { objects:[], duration:4 }; }
 export function duplicateObject(scene,obj){
   const copy=JSON.parse(JSON.stringify({...obj,mesh:undefined}));
   copy.id=nextId++;copy.name=obj.name+' copy';
   copy.mesh=obj.mesh?{positions:new Float32Array(obj.mesh.positions),
-    colors:new Float32Array(obj.mesh.colors),indices:new Uint32Array(obj.mesh.indices)}:null;
+    colors:new Float32Array(obj.mesh.colors),indices:new Uint32Array(obj.mesh.indices),
+    uvs:new Float32Array(obj.mesh.uvs||[])}:null;
   copy.position=[obj.position[0]+0.5,obj.position[1],obj.position[2]+0.5];
   scene.objects.push(copy);return copy;
 }

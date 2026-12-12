@@ -1,5 +1,10 @@
 import { Renderer } from './renderer.js';
-import { Primitives, sculpt, vertexPaint, extrudeFace, bevelFace, subdivide, raycastMesh } from './mesh.js';
+import { Primitives, sculpt, vertexPaint, extrudeFace, bevelFace, subdivide,
+  raycastMesh, unwrapBox, unwrapPlanar, transformUVs, uvStats, cloneMesh } from './mesh.js';
+import { ASSET_LIBRARY, loadUserAssets, saveUserAsset, userAssetMesh } from './assets.js';
+import { exportPresetGLB } from './presets.js';
+import { sceneToHash, sceneFromHash, serializeScene, deserializeScene } from './share.js';
+import { makeArmature, armatureFromBlend, bindArmature, applyPose, resetPose } from './armature.js';
 import { makeScene, makeObject, duplicateObject, insertKeyframe, sampleTransform } from './scene.js';
 import { exportGLB, importGLB } from './glb.js';
 import { importOBJ, exportOBJ, importSTL, exportSTL } from './objstl.js';
@@ -11,6 +16,7 @@ const $=s=>document.querySelector(s);
 const canvas=$('#gl'), renderer=new Renderer(canvas);
 let scene=makeScene(), selectedId=null, mode='orbit', brush='draw';
 let time=0, playing=false, lastFace=null;
+let drawUVSoon=()=>{}; // assigned after UV panel exists
 
 function status(msg){$('#status').textContent=msg;$('#hud').textContent=msg;}
 function selected(){return scene.objects.find(o=>o.id===selectedId)||null;}
@@ -51,7 +57,7 @@ function loadDemo(){
   selectedId=sphere.id;refreshOutliner();refreshTransform();
   status('Demo scene loaded. Sculpt the sphere, play the timeline, export GLB.');
 }
-function refreshOutliner(){
+function refreshOutliner(){drawUVSoon();
   const ul=$('#outliner');ul.innerHTML='';
   for(const o of scene.objects){
     const li=document.createElement('li');
@@ -226,15 +232,37 @@ $('#fileInput').onchange=async e=>{
     const ext=file.name.split('.').pop().toLowerCase();
     if(ext==='blend'){
       const info=parseBlend(bytes);
-      status(`.blend v${info.version}: ${info.objects.length} objects (${info.objects.map(o=>o.name+':'+o.type).join(', ')}), `+
-        `${info.meshes.length} meshes, ${info.materials.length} materials. Scene data read; geometry import via GLB or the Python script route.`);
+      const meshByName=new Map(info.meshes.map(m=>[m.name,m]));
+      const armByName=new Map(info.armatures.map(a=>[a.name,a]));
+      let withGeometry=0;
       for(const bo of info.objects){
-        if(bo.type==='mesh'){const o=addPrimitive('cube');o.name=bo.name;
-          if(bo.location)o.position=bo.location;if(bo.rotation)o.rotation=bo.rotation;
-          if(bo.scale)o.scale=bo.scale;o.collection='From .blend';}
+        if(bo.type==='mesh'){
+          const src=meshByName.get(bo.dataName);
+          let o;
+          if(src&&src.geometry){o=makeObject(bo.name,'mesh',cloneMesh(src.geometry));
+            withGeometry++;}
+          else{o=addPrimitive('cube');o.name=bo.name;}
+          if(bo.editorLocation)o.position=bo.editorLocation;
+          if(bo.editorRotation)o.rotation=bo.editorRotation;
+          if(bo.editorScale)o.scale=bo.editorScale;
+          o.collection='From .blend';
+          if(src&&src.geometry)addObject(o);
+        }
+        else if(bo.type==='armature'){
+          const src=armByName.get(bo.dataName);
+          const o=makeObject(bo.name,'armature');
+          o.armature=src?armatureFromBlend(src.bones):makeArmature();
+          if(bo.editorLocation)o.position=bo.editorLocation;
+          o.collection='From .blend';addObject(o);
+        }
         else if(bo.type==='camera'||bo.type==='light'){
-          const o=makeObject(bo.name,bo.type);if(bo.location)o.position=bo.location;addObject(o);}
+          const o=makeObject(bo.name,bo.type);
+          if(bo.editorLocation)o.position=bo.editorLocation;addObject(o);}
       }
+      status(`.blend v${info.version}: ${info.objects.length} objects, `+
+        `${withGeometry} meshes with real geometry and UVs, `+
+        `${info.armatures.length} armatures, ${info.materials.length} materials. `+
+        `Modifiers and nodes are not reconstructed.`);
       refreshOutliner();refreshTransform();
     }else{
       let objects;
@@ -259,8 +287,239 @@ $('#exportSel').onchange=e=>{
   else if(kind==='obj')download('scene.obj',exportOBJ(scene),'text/plain');
   else if(kind==='stl')download('scene.stl',new Blob([exportSTL(scene)],{type:'model/stl'}));
   else if(kind==='bpy')download('reconstruct_scene.py',exportBlenderScript(scene),'text/x-python');
+  else if(kind.startsWith('preset:')){
+    const preset=kind.slice(7);
+    try{
+      const {bytes,report}=exportPresetGLB(scene,preset);
+      download('scene-'+preset+'.glb',new Blob([bytes],{type:'model/gltf-binary'}));
+      download('scene-'+preset+'-report.json',JSON.stringify(report,null,2),'application/json');
+      status(report.label+': '+report.units+', up '+report.up+', baked '+
+        report.baked+'. '+report.note);
+    }catch(err){status('Preset export failed: '+err.message);}
+    return;
+  }
   status('Exported '+kind.toUpperCase()+'.');
 };
+
+drawUVSoon=()=>{try{drawUV();refreshPose();}catch(e){}};
+// Asset library
+function refreshAssets(){
+  const row=$('#assetRow');row.innerHTML='';
+  for(const [key,asset] of Object.entries(ASSET_LIBRARY)){
+    const b=document.createElement('button');b.textContent=asset.label;
+    b.onclick=()=>{pushUndo();
+      const o=makeObject(asset.label,'mesh',asset.build());
+      o.position=[0,0.6,0];o.color=[1,1,1];o.collection='Assets';
+      addObject(o);status('Added asset '+asset.label+'.');};
+    row.appendChild(b);
+  }
+  const urow=$('#userAssetRow');urow.innerHTML='';
+  for(const asset of loadUserAssets(localStorage)){
+    const b=document.createElement('button');b.textContent=asset.name;
+    b.onclick=()=>{pushUndo();
+      const o=makeObject(asset.name,'mesh',userAssetMesh(asset));
+      o.position=[0,0.6,0];o.color=[1,1,1];o.collection='My assets';
+      addObject(o);status('Added saved asset '+asset.name+'.');};
+    urow.appendChild(b);
+  }
+}
+$('#saveAssetBtn').onclick=()=>{
+  const o=selected();
+  if(!o||!o.mesh){status('Select a mesh to save as an asset.');return;}
+  saveUserAsset(localStorage,o.name,o.mesh);refreshAssets();
+  status('Saved '+o.name+' to your asset library (this browser).');
+};
+
+// UV panel
+function drawUV(){
+  const cv=$('#uvCanvas'),ctx=cv.getContext('2d');
+  ctx.fillStyle='#14161b';ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.strokeStyle='#333947';ctx.strokeRect(8.5,8.5,cv.width-17,cv.height-17);
+  const o=selected();
+  if(!o||!o.mesh||!o.mesh.uvs)return;
+  ctx.strokeStyle='rgba(232,125,46,0.55)';ctx.lineWidth=1;
+  const X=u=>8+u*(cv.width-16),Y=v=>cv.height-8-v*(cv.height-16);
+  ctx.beginPath();
+  const idx=o.mesh.indices,uv=o.mesh.uvs;
+  const step=idx.length>30000?3:1;
+  for(let t=0;t<idx.length;t+=3*step){
+    ctx.moveTo(X(uv[idx[t]*2]),Y(uv[idx[t]*2+1]));
+    ctx.lineTo(X(uv[idx[t+1]*2]),Y(uv[idx[t+1]*2+1]));
+    ctx.lineTo(X(uv[idx[t+2]*2]),Y(uv[idx[t+2]*2+1]));
+    ctx.closePath();
+  }
+  ctx.stroke();
+}
+let uvDrag=null;
+$('#uvCanvas').addEventListener('pointerdown',e=>{
+  uvDrag={x:e.clientX,y:e.clientY};pushUndo();});
+$('#uvCanvas').addEventListener('pointermove',e=>{
+  if(!uvDrag)return;const o=selected();if(!o||!o.mesh)return;
+  transformUVs(o.mesh,{offset:[(e.clientX-uvDrag.x)/200,-(e.clientY-uvDrag.y)/200]});
+  uvDrag={x:e.clientX,y:e.clientY};touch(o.mesh);drawUV();});
+$('#uvCanvas').addEventListener('pointerup',()=>{uvDrag=null;
+  const o=selected();if(o&&o.mesh)status('UVs moved. Coverage '+
+    uvStats(o.mesh).uvArea.toFixed(3)+' of UV space.');});
+$('#unwrapBoxBtn').onclick=()=>{const o=selected();if(!o||!o.mesh)return;
+  pushUndo();unwrapBox(o.mesh);touch(o.mesh);drawUV();
+  status('Box unwrap applied to '+o.name+'. Try UV checker shading.');};
+$('#unwrapPlanarBtn').onclick=()=>{const o=selected();if(!o||!o.mesh)return;
+  pushUndo();unwrapPlanar(o.mesh,2);touch(o.mesh);drawUV();
+  status('Planar unwrap applied to '+o.name+'.');};
+let uvScalePrev=1;
+$('#uvScale').oninput=e=>{
+  const o=selected();if(!o||!o.mesh)return;
+  const v=+e.target.value;
+  transformUVs(o.mesh,{scale:v/uvScalePrev});uvScalePrev=v;
+  $('#uvScaleOut').textContent=v.toFixed(2);touch(o.mesh);drawUV();};
+
+// Armature and pose
+let pendingArmature=null;
+$('#addArmBtn').onclick=()=>{pushUndo();
+  const o=makeObject('Armature','armature');
+  o.armature=makeArmature(3,0.7,0);o.position=[0,0,0];
+  pendingArmature=o.armature;addObject(o);refreshPose();
+  status('Armature added: 3 bones. Select a mesh and Bind.');};
+$('#bindArmBtn').onclick=()=>{
+  const o=selected();
+  if(!o||!o.mesh){status('Select the mesh to bind first.');return;}
+  const arm=pendingArmature||o.armature||
+    scene.objects.find(x=>x.armature)?.armature;
+  if(!arm){status('Add an armature first.');return;}
+  pushUndo();bindArmature(o,arm);refreshPose();
+  status('Bound '+o.name+' to armature with automatic weights. Pose with the sliders.');};
+function refreshPose(){
+  const wrap=$('#poseSliders');wrap.innerHTML='';
+  const o=selected();
+  const target=o&&o.armature&&o.mesh?o:
+    scene.objects.find(x=>x.armature&&x.mesh);
+  if(!target){wrap.innerHTML='<p style="color:var(--muted);font-size:12px">Bind a mesh to pose it.</p>';return;}
+  target.armature.bones.forEach((bone,i)=>{
+    const row=document.createElement('div');row.className='sliderRow';
+    row.innerHTML=`<span>${bone.name}</span>`;
+    const input=document.createElement('input');
+    input.type='range';input.min=-1.2;input.max=1.2;input.step=0.02;
+    input.value=bone.poseAngle||0;
+    const out=document.createElement('output');
+    out.textContent=(bone.poseAngle||0).toFixed(2);
+    input.oninput=()=>{bone.poseAngle=+input.value;
+      out.textContent=(+input.value).toFixed(2);applyPose(target);};
+    row.append(input,out);wrap.appendChild(row);
+  });
+}
+$('#resetPoseBtn').onclick=()=>{
+  const target=scene.objects.find(x=>x.armature&&x.mesh);
+  if(target){resetPose(target);refreshPose();status('Pose reset.');}};
+
+// Share link
+$('#shareBtn').onclick=async()=>{
+  try{
+    const hash=await sceneToHash(scene);
+    const url=location.origin+location.pathname+hash;
+    history.replaceState(null,'',hash);
+    try{await navigator.clipboard.writeText(url);}catch(e){}
+    $('#shareInfo').textContent='Share link ready ('+url.length+
+      ' characters, scene carried in the hash). Copied if clipboard allowed.';
+    status('Share link created: '+url.length+' characters.');
+  }catch(err){status('Share failed: '+err.message);}
+};
+
+// Undo (scene snapshots, capped)
+const undoStack=[];
+function pushUndo(){
+  try{
+    undoStack.push(JSON.stringify(serializeScene(scene)));
+    if(undoStack.length>30)undoStack.shift();
+  }catch(e){}
+}
+function undo(){
+  const prev=undoStack.pop();
+  if(!prev){status('Nothing to undo.');return;}
+  scene=deserializeScene(JSON.parse(prev));
+  selectedId=scene.objects[0]?.id??null;
+  refreshOutliner();refreshTransform();refreshPose();drawUV();
+  status('Undone.');
+}
+
+// Keyboard shortcuts, Blender conventions where they transfer
+let modal=null; // {kind:'grab'|'rotate'|'scale', axis:null|0|1|2, start, orig}
+function endModal(commit){
+  if(!modal)return;
+  const o=selected();
+  if(o&&!commit){
+    o.position=[...modal.orig.position];o.rotation=[...modal.orig.rotation];
+    o.scale=[...modal.orig.scale];refreshTransform();
+  }
+  status(commit?modal.kind+' confirmed.':modal.kind+' cancelled.');
+  modal=null;
+}
+window.addEventListener('keydown',e=>{
+  const tag=document.activeElement?.tagName;
+  if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA')return;
+  const key=e.key.toLowerCase();
+  if((e.ctrlKey||e.metaKey)&&key==='z'){e.preventDefault();undo();return;}
+  const o=selected();
+  if(modal){
+    if(key==='escape'){endModal(false);return;}
+    if(key==='enter'){endModal(true);return;}
+    if(['x','y','z'].includes(key)){modal.axis='xyz'.indexOf(key);
+      status(modal.kind+' locked to '+key.toUpperCase()+' axis. Move mouse, Enter confirms.');return;}
+    return;
+  }
+  if(e.shiftKey&&key==='d'){if(o){pushUndo();duplicateObject(scene,o);
+    refreshOutliner();status('Duplicated '+o.name+'.');}return;}
+  if(e.altKey&&key==='h'){for(const x of scene.objects)x.visible=true;
+    status('All objects unhidden.');return;}
+  switch(key){
+    case 'g':case 'r':case 's':
+      if(!o)return;pushUndo();
+      modal={kind:{g:'grab',r:'rotate',s:'scale'}[key],axis:null,
+        startX:null,orig:{position:[...o.position],rotation:[...o.rotation],
+          scale:[...o.scale]}};
+      status(modal.kind+': move mouse, X/Y/Z locks axis, Enter confirms, Esc cancels.');
+      break;
+    case 'x':case 'delete':
+      if(o){pushUndo();scene.objects=scene.objects.filter(x=>x!==o);
+        selectedId=null;refreshOutliner();refreshTransform();
+        status('Deleted '+o.name+'. Ctrl+Z undoes.');}
+      break;
+    case 'h':if(o){o.visible=false;status(o.name+' hidden. Alt+H unhides.');}break;
+    case 'f':if(o){renderer.camera.target=[...o.position];
+      status('Focused '+o.name+'.');}break;
+    case '1':renderer.camera.azimuth=0;renderer.camera.elevation=0;
+      status('Front view.');break;
+    case '3':renderer.camera.azimuth=Math.PI/2;renderer.camera.elevation=0;
+      status('Right view.');break;
+    case '7':renderer.camera.elevation=1.45;status('Top view.');break;
+    case 'tab':e.preventDefault();
+      document.querySelector('button.mode[data-mode="'+
+        (mode==='sculpt'?'orbit':'sculpt')+'"]').click();break;
+    case 'a':status(scene.objects.length+' objects in scene.');break;
+  }
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!modal)return;const o=selected();if(!o)return;
+  if(modal.startX===null){modal.startX=e.clientX;modal.startY=e.clientY;return;}
+  const dx=(e.clientX-modal.startX)/120,dy=(e.clientY-modal.startY)/120;
+  const axes=modal.axis===null?[0,1,2]:[modal.axis];
+  if(modal.kind==='grab'){
+    o.position=[...modal.orig.position];
+    if(modal.axis===null){o.position[0]+=dx;o.position[1]-=dy;}
+    else o.position[modal.axis]+=modal.axis===1?-dy:dx;
+  }else if(modal.kind==='rotate'){
+    o.rotation=[...modal.orig.rotation];
+    for(const a of axes)o.rotation[a]+=dx;
+    if(modal.axis===null)o.rotation=[modal.orig.rotation[0],
+      modal.orig.rotation[1]+dx,modal.orig.rotation[2]];
+  }else{
+    const f=Math.max(0.05,1+dx);
+    o.scale=modal.orig.scale.map((v,i)=>axes.includes(i)?v*f:v);
+  }
+  refreshTransform();
+});
+canvas.addEventListener('pointerdown',e=>{
+  if(modal&&e.button===0)endModal(true);
+});
 
 // Render loop
 let lastT=performance.now();
@@ -271,7 +530,14 @@ function frame(now){
   renderer.draw(scene,selectedId,time);
   requestAnimationFrame(frame);
 }
-loadDemo();
+refreshAssets();refreshPose();
+if(location.hash.startsWith('#s=')){
+  sceneFromHash(location.hash).then(shared=>{
+    scene=shared;selectedId=scene.objects[0]?.id??null;
+    refreshOutliner();refreshTransform();refreshPose();drawUV();
+    status('Loaded shared scene: '+scene.objects.length+' objects.');
+  }).catch(err=>{loadDemo();status('Shared link failed: '+err.message);});
+}else loadDemo();
 requestAnimationFrame(frame);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 // Test hook for automated proof runs
@@ -279,4 +545,18 @@ window.__editor={get scene(){return scene;},renderer,addPrimitive,loadDemo,
   select:id=>{selectedId=id;},get selectedId(){return selectedId;},
   setTime:t=>{time=t;},setMode:m=>{mode=m;},setShading:m=>{renderer.mode=m;},
   importGLBBytes:b=>{const os=importGLB(b);for(const o of os)addObject(o);return os;},
-  exportGLB:()=>exportGLB(scene)};
+  exportGLB:()=>exportGLB(scene),
+  importBlendBytes:b=>{const info=parseBlend(b);return info;},
+  addAsset:key=>{const a=ASSET_LIBRARY[key];
+    const o=makeObject(a.label,'mesh',a.build());o.position=[0,0.6,0];
+    o.color=[1,1,1];return addObject(o);},
+  shareHash:()=>sceneToHash(scene),
+  loadHash:async h=>{scene=await sceneFromHash(h);
+    selectedId=scene.objects[0]?.id??null;refreshOutliner();refreshTransform();
+    return scene.objects.length;},
+  exportPreset:p=>exportPresetGLB(scene,p),
+  bindSelected:()=>{const o=selected();bindArmature(o,makeArmature(3,0.7,0));
+    refreshPose();return o;},
+  pose:(bone,angle)=>{const o=selected();
+    o.armature.bones[bone].poseAngle=angle;applyPose(o);},
+  undo,drawUV,refreshPose};

@@ -4,20 +4,28 @@ import { computeNormals } from './mesh.js';
 import { sampleTransform } from './scene.js';
 
 const VS=`#version 300 es
-layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNormal; layout(location=2) in vec3 aColor;
+layout(location=0) in vec3 aPos; layout(location=1) in vec3 aNormal;
+layout(location=2) in vec3 aColor; layout(location=3) in vec2 aUv;
 uniform mat4 uMVP; uniform mat4 uModel; uniform mat4 uNormalMat;
-out vec3 vNormal; out vec3 vColor; out vec3 vWorld;
+out vec3 vNormal; out vec3 vColor; out vec3 vWorld; out vec2 vUv;
 void main(){ vec4 w=uModel*vec4(aPos,1.0); vWorld=w.xyz;
-  vNormal=normalize(mat3(uNormalMat)*aNormal); vColor=aColor;
+  vNormal=normalize(mat3(uNormalMat)*aNormal); vColor=aColor; vUv=aUv;
   gl_Position=uMVP*vec4(aPos,1.0); }`;
 const FS=`#version 300 es
 precision highp float;
-in vec3 vNormal; in vec3 vColor; in vec3 vWorld;
+in vec3 vNormal; in vec3 vColor; in vec3 vWorld; in vec2 vUv;
 uniform vec3 uBaseColor; uniform vec3 uCamPos; uniform vec3 uLightPos;
-uniform float uLightIntensity; uniform int uMode; // 0 solid 1 rendered 2 flat
+uniform float uLightIntensity; uniform int uMode; // 0 solid 1 rendered 2 flat 3 uv-checker
 out vec4 frag;
 void main(){
   vec3 base=vColor*uBaseColor*1.25;
+  if(uMode==3){ // UV checker: distortion and seams read at a glance
+    vec2 g=floor(vUv*8.0);
+    float chk=mod(g.x+g.y,2.0);
+    vec3 c=mix(vec3(0.92,0.92,0.95),vec3(0.15,0.35,0.85),chk);
+    vec2 f=abs(fract(vUv*8.0)-0.5);
+    if(max(f.x,f.y)>0.46)c=vec3(0.9,0.25,0.2);
+    frag=vec4(c,1.0); return; }
   if(uMode==2){ frag=vec4(base,1.0); return; }
   vec3 N=normalize(vNormal); if(!gl_FrontFacing) N=-N;
   vec3 L=normalize(uLightPos-vWorld);
@@ -78,6 +86,8 @@ export class Renderer{
       const mk=(data)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);
         gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);return b;};
       const pos=mk(mesh.positions),nor=mk(computeNormals(mesh)),col=mk(mesh.colors);
+      const uv=mk(mesh.uvs&&mesh.uvs.length===mesh.positions.length/3*2
+        ? mesh.uvs : new Float32Array(mesh.positions.length/3*2));
       const idx=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,idx);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,mesh.indices,gl.DYNAMIC_DRAW);
       // wireframe line indices
@@ -87,7 +97,7 @@ export class Renderer{
         lines.set([a,b,b,c,c,a],i);i+=6;}
       const lineIdx=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,lineIdx);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,lines,gl.DYNAMIC_DRAW);
-      entry={buffers:[pos,nor,col,idx,lineIdx],pos,nor,col,idx,lineIdx,
+      entry={buffers:[pos,nor,col,uv,idx,lineIdx],pos,nor,col,uv,idx,lineIdx,
         count:mesh.indices.length,lineCount:lines.length,version:mesh._version};
       this.cache.set(mesh,entry);
     }
@@ -110,7 +120,7 @@ export class Renderer{
     gl.uniform3fv(u('uCamPos'),this.camPos());
     gl.uniform3fv(u('uLightPos'),lightPos);
     gl.uniform1f(u('uLightIntensity'),lightI);
-    gl.uniform1i(u('uMode'),this.mode==='rendered'?1:this.mode==='wireframe'?2:0);
+    gl.uniform1i(u('uMode'),this.mode==='rendered'?1:this.mode==='wireframe'?2:this.mode==='uvcheck'?3:0);
     for(const obj of scene.objects){
       if(obj.type!=='mesh'||!obj.mesh||!obj.visible)continue;
       const tr=sampleTransform(obj,time);
@@ -124,6 +134,7 @@ export class Renderer{
       gl.bindBuffer(gl.ARRAY_BUFFER,b.pos);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
       gl.bindBuffer(gl.ARRAY_BUFFER,b.nor);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,0,0);
       gl.bindBuffer(gl.ARRAY_BUFFER,b.col);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,3,gl.FLOAT,false,0,0);
+      gl.bindBuffer(gl.ARRAY_BUFFER,b.uv);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,2,gl.FLOAT,false,0,0);
       if(this.mode==='wireframe'){
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b.lineIdx);
         gl.drawElements(gl.LINES,b.lineCount,gl.UNSIGNED_INT,0);
@@ -138,6 +149,7 @@ export class Renderer{
         }
       }
     }
+    this.drawBones(scene,vp);
     this.drawGizmo(scene,selectedId,vp,time);
   }
   drawGrid(vp){
@@ -154,8 +166,29 @@ export class Renderer{
     gl.uniform4fv(gl.getUniformLocation(this.lineProg,'uColor'),[0.32,0.34,0.38,1]);
     gl.bindBuffer(gl.ARRAY_BUFFER,this.gridBuf);
     gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
-    gl.disableVertexAttribArray(1);gl.disableVertexAttribArray(2);
+    gl.disableVertexAttribArray(1);gl.disableVertexAttribArray(2);gl.disableVertexAttribArray(3);
     gl.drawArrays(gl.LINES,0,this.gridCount);
+  }
+  drawBones(scene,vp){
+    const gl=this.gl;
+    gl.useProgram(this.lineProg);
+    gl.uniformMatrix4fv(gl.getUniformLocation(this.lineProg,'uMVP'),false,vp);
+    gl.disable(gl.DEPTH_TEST);
+    for(const obj of scene.objects){
+      if(!obj.armature||!obj.visible)continue;
+      const pts=[];
+      for(const b of obj.armature.bones){
+        const h=[b.head[0]+obj.position[0],b.head[1]+obj.position[1],b.head[2]+obj.position[2]];
+        const t=[b.tail[0]+obj.position[0],b.tail[1]+obj.position[1],b.tail[2]+obj.position[2]];
+        pts.push(...h,...t);
+      }
+      const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pts),gl.STREAM_DRAW);
+      gl.uniform4fv(gl.getUniformLocation(this.lineProg,'uColor'),[1,0.85,0.3,1]);
+      gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,0,0);
+      gl.drawArrays(gl.LINES,0,pts.length/3);gl.deleteBuffer(buf);
+    }
+    gl.enable(gl.DEPTH_TEST);
   }
   drawGizmo(scene,selectedId,vp,time){
     const obj=scene.objects.find(o=>o.id===selectedId);

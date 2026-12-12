@@ -1,5 +1,5 @@
 // glTF 2.0 binary (GLB) import/export, clean-room implementation.
-// Export: one node per scene object, POSITION/NORMAL/COLOR_0, base color material, TRS.
+// Export: one node per scene object, POSITION/NORMAL/COLOR_0/TEXCOORD_0, base color, TRS.
 // Import: meshes with POSITION/NORMAL/COLOR_0, node TRS (or matrix), base color.
 import { computeNormals, meshBounds } from './mesh.js';
 import { quatToEuler } from './math.js';
@@ -22,11 +22,14 @@ export function exportGLB(scene){
     const posAcc=acc(push(mesh.positions,34962),5126,mesh.positions.length/3,'VEC3',b.min,b.max);
     const norAcc=acc(push(normals,34962),5126,normals.length/3,'VEC3');
     const colAcc=acc(push(mesh.colors,34962),5126,mesh.colors.length/3,'VEC3');
+    const uvArr=mesh.uvs&&mesh.uvs.length===mesh.positions.length/3*2
+      ? mesh.uvs : new Float32Array(mesh.positions.length/3*2);
+    const uvAcc=acc(push(uvArr,34962),5126,uvArr.length/2,'VEC2');
     const idxAcc=acc(push(mesh.indices,34963),5125,mesh.indices.length,'SCALAR');
     materials.push({name:obj.name+' material',pbrMetallicRoughness:{
       baseColorFactor:[obj.color[0],obj.color[1],obj.color[2],1],metallicFactor:0,roughnessFactor:0.85},
       doubleSided:true});
-    meshes.push({name:obj.name,primitives:[{attributes:{POSITION:posAcc,NORMAL:norAcc,COLOR_0:colAcc},
+    meshes.push({name:obj.name,primitives:[{attributes:{POSITION:posAcc,NORMAL:norAcc,COLOR_0:colAcc,TEXCOORD_0:uvAcc},
       indices:idxAcc,material:materials.length-1}]});
     nodes.push({name:obj.name,mesh:meshes.length-1,translation:obj.position,
       rotation:eulerToQuat(obj.rotation),scale:obj.scale});
@@ -103,7 +106,11 @@ export function importGLB(bytes){
         }else{
           colors=new Float32Array(positions.length).fill(0.85);
         }
-        const obj=makeObject(node.name||gltfMesh.name||'Imported','mesh',{positions,colors,indices});
+        let uvs;
+        if(prim.attributes.TEXCOORD_0!==undefined)
+          uvs=new Float32Array(readAccessor(prim.attributes.TEXCOORD_0));
+        else uvs=new Float32Array(positions.length/3*2);
+        const obj=makeObject(node.name||gltfMesh.name||'Imported','mesh',{positions,colors,indices,uvs});
         obj.position=world.t;obj.scale=world.s;obj.rotation=quatToEuler(r);
         const mat=prim.material!==undefined?json.materials?.[prim.material]:null;
         const bc=mat?.pbrMetallicRoughness?.baseColorFactor;

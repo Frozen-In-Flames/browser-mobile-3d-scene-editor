@@ -1,1 +1,11 @@
-{"description":"Touch-first 3D scene editor for browser and phone with GLB, OBJ, STL and .blend scene-data interop and Blender Python export.","license":"Apache-2.0","name":"browser-mobile-3d-scene-editor","scripts":{"serve":"python3 -m http.server 8734","test":"node --test tests/*.test.mjs"},"type":"module","version":"1.0.0"}
+{
+ "description": "Touch-first 3D scene editor for browser and phone with UV editing, asset library, armature pose, share links, game-engine export presets, GLB/OBJ/STL and .blend geometry interop, Blender Python export.",
+ "license": "Apache-2.0",
+ "name": "browser-mobile-3d-scene-editor",
+ "scripts": {
+  "serve": "python3 -m http.server 8734",
+  "test": "node --test tests/*.test.mjs"
+ },
+ "type": "module",
+ "version": "1.2.0"
+}
